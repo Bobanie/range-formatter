@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Форматирование диапазона</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 12px; }
+    </style>
 </head>
 <body>
     <label for="rangeInput">Введите диапазон (например, 1-10):</label><br><br>
@@ -49,7 +52,7 @@
             for (let i = start; step > 0 ? i <= end : i >= end; i += step) {
                 if (parity === 'even' && i % 2 !== 0) continue;
                 if (parity === 'odd' && i % 2 === 0) continue;
-                numbers.push('"' + i + '"');
+                numbers.push('«' + i + '»');
             }
 
             if (numbers.length === 0) {
