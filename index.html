@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Форматирование диапазона</title>
+</head>
+<body>
+    <label for="rangeInput">Введите диапазон (например, 1-10):</label><br><br>
+    <input type="text" id="rangeInput" placeholder="1-10" size="30">
+    <button id="formatBtn">Форматировать и скопировать</button>
+    <br><br>
+    <div>
+      <strong>Фильтр:</strong>
+      <label><input type="radio" name="parity" value="all" checked> Все</label>
+      <label><input type="radio" name="parity" value="even"> Чётные</label>
+      <label><input type="radio" name="parity" value="odd"> Нечётные</label>
+    </div>
+    <br>
+    <div><strong>Результат:</strong></div>
+    <pre id="output"></pre>
+
+    <script>
+        const input = document.getElementById('rangeInput');
+        const output = document.getElementById('output');
+        const btn = document.getElementById('formatBtn');
+
+        function getParity() {
+            const checked = document.querySelector('input[name="parity"]:checked');
+            return checked ? checked.value : 'all';
+        }
+
+        function formatRange(raw, parity) {
+            const trimmed = raw.trim();
+            // Поддерживаем тире, дефис, двоеточие
+            const parts = trimmed.split(/[-–—:]+/);
+            if (parts.length !== 2) {
+                return 'Ошибка: введите диапазон в формате "начало-конец" (например, 1-10)';
+            }
+
+            const start = parseInt(parts[0].trim(), 10);
+            const end = parseInt(parts[1].trim(), 10);
+
+            if (isNaN(start) || isNaN(end)) {
+                return 'Ошибка: оба значения должны быть числами';
+            }
+
+            const step = start <= end ? 1 : -1;
+            const numbers = [];
+            for (let i = start; step > 0 ? i <= end : i >= end; i += step) {
+                if (parity === 'even' && i % 2 !== 0) continue;
+                if (parity === 'odd' && i % 2 === 0) continue;
+                numbers.push('"' + i + '"');
+            }
+
+            if (numbers.length === 0) {
+                return 'Нет чисел, удовлетворяющих условию';
+            }
+
+            return numbers.join(', ');
+        }
+
+        function handleFormat() {
+            const value = input.value;
+            if (!value) {
+                output.textContent = 'Введите диапазон';
+                return;
+            }
+            const result = formatRange(value, getParity());
+            output.textContent = result;
+
+            // Копировать в буфер обмена
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(result).then(function() {
+                    const oldText = btn.textContent;
+                    btn.textContent = '✓ Скопировано!';
+                    setTimeout(function() {
+                        btn.textContent = oldText;
+                    }, 1500);
+                }).catch(function() {
+                    output.textContent = result + '\n(не удалось скопировать в буфер)';
+                });
+            }
+        }
+
+        // При переключении радио-кнопок — сразу переформатировать
+        document.querySelectorAll('input[name="parity"]').forEach(function(radio) {
+            radio.addEventListener('change', handleFormat);
+        });
+
+        btn.addEventListener('click', handleFormat);
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                handleFormat();
+            }
+        });
+
+        // Автофокус на поле ввода
+        input.focus();
+    </script>
+</body>
+</html>
